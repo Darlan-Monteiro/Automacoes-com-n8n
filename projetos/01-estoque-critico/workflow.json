@@ -1,0 +1,185 @@
+{
+  "name": "Automatizando Análise de Estoque Crítico",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -256,
+        -144
+      ],
+      "id": "0fb050eb-f0e7-4c59-a72a-bc8638b02b72",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ckcbxiyaPI-HicrVZNlg_R__V8LPeMzO7OmmLxfvbVo",
+          "mode": "list",
+          "cachedResultName": "Automatizando Análise de Estoque Crítico (Aula 1) - Estoque",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ckcbxiyaPI-HicrVZNlg_R__V8LPeMzO7OmmLxfvbVo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ckcbxiyaPI-HicrVZNlg_R__V8LPeMzO7OmmLxfvbVo/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -32,
+        -144
+      ],
+      "id": "f042b4eb-dbd2-4fc3-be4a-ebc8fab1a495",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e09e5016-f6e6-49e3-8b0a-f7e6ff7c03c7",
+              "leftValue": "={{ $json.ESTOQUE_ATUAL }}",
+              "rightValue": "={{ $json.ESTOQUE_MINIMO }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        192,
+        -144
+      ],
+      "id": "938413c4-aaa7-49a8-87b0-7c844c9c5b16",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        -144
+      ],
+      "id": "bc0c32d8-76d4-4b9c-b69f-30ee56372969",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "sendTo": "seu-email@exemplo.com",
+        "subject": "Itens com estoque insuficientes!",
+        "message": "Atenção! Os seguintes produtos estão abaixo do \"Estoque Crítico\". Favor solicitar com urgência ao fornecedor. Abraços, Darlan.",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        -144
+      ],
+      "id": "0ec77761-7890-4421-8864-6ca81ad1d370",
+      "name": "Send a message",
+      "webhookId": "c9e6343b-dab7-46aa-85ce-94d583defc51"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "16e929a6-ba79-4036-8b3a-3f1ed690cb00",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "HU8DbOMjFIwyN1JE",
+  "tags": []
+}

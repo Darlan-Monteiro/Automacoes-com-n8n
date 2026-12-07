@@ -1,0 +1,608 @@
+{
+  "name": "Automação de Feedback para consultoria de Marketing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 21
+            }
+          ]
+        }
+      },
+      "id": "e0910de1-c6b9-4a1a-98a2-d7a182bfe2de",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        48,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MJaT_KViOS_he50vuQNPazsqjtHI_7KYMrv7OPlG2dU",
+          "mode": "list",
+          "cachedResultName": "Cópia de Feedback-Consultoria (respostas)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MJaT_KViOS_he50vuQNPazsqjtHI_7KYMrv7OPlG2dU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1526084865,
+          "mode": "list",
+          "cachedResultName": "Consultores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MJaT_KViOS_he50vuQNPazsqjtHI_7KYMrv7OPlG2dU/edit#gid=1526084865"
+        },
+        "options": {}
+      },
+      "id": "bdfcd2be-88db-42a2-b433-45a38ec3f62e",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MJaT_KViOS_he50vuQNPazsqjtHI_7KYMrv7OPlG2dU",
+          "mode": "list",
+          "cachedResultName": "Cópia de Feedback-Consultoria (respostas)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MJaT_KViOS_he50vuQNPazsqjtHI_7KYMrv7OPlG2dU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 348488976,
+          "mode": "list",
+          "cachedResultName": "Respostas ao formulário 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MJaT_KViOS_he50vuQNPazsqjtHI_7KYMrv7OPlG2dU/edit#gid=348488976"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Por qual consultor você foi atendido",
+              "lookupValue": "={{ $json.Nome }}"
+            },
+            {
+              "lookupColumn": "Data",
+              "lookupValue": "={{ $now.format('dd/MM/yyyy') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a5da2d35-e8ee-4994-aa8f-660fbe96018c",
+      "name": "Get row(s) in sheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -288
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97fd5fc2-fbdf-4223-9359-2adcdba1dd8b",
+              "name": "data",
+              "value": "={{ $json.Data }}",
+              "type": "string"
+            },
+            {
+              "id": "b0d9c968-0c54-494c-b3b3-7015bc243da7",
+              "name": "cliente",
+              "value": "={{ $json['Nome completo'] }}",
+              "type": "string"
+            },
+            {
+              "id": "4dc87f76-c14e-492a-b607-6981cd105261",
+              "name": "consultor",
+              "value": "={{ $json['Por qual consultor você foi atendido'] }}",
+              "type": "string"
+            },
+            {
+              "id": "306ab172-1454-4d94-bca1-9643568fa74b",
+              "name": "objetivo ",
+              "value": "={{ $json['Qual foi o principal objetivo da consultoria'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7cf73883-d8f0-478c-949a-0043eb81c68e",
+              "name": "satisfacao",
+              "value": "={{ $json['Em uma escala de 1 à 10, quão satisfeito(a) você ficou com a experiência geral da consultoria de hoje?'] }}",
+              "type": "number"
+            },
+            {
+              "id": "6098051a-9eaf-4573-ac47-b12e01b3e1b1",
+              "name": "performance_conhecimento",
+              "value": "={{ $json['Avalie a performance do consultor nos seguintes aspectos: [Conhecimento Técnico e Expertise]'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7948fa18-288c-4ae5-bdec-353fc70a3b88",
+              "name": "performance_negocio",
+              "value": "={{ $json['Avalie a performance do consultor nos seguintes aspectos: [Capacidade de Entender as Necessidades do Negócio]'] }}",
+              "type": "string"
+            },
+            {
+              "id": "5e46df8a-7757-4dbe-9bff-b89ece09cb50",
+              "name": "performance_proatividade",
+              "value": "={{ $json['Avalie a performance do consultor nos seguintes aspectos: [Proatividade e Sugestão de Soluções Relevantes]'] }}",
+              "type": "string"
+            },
+            {
+              "id": "e5af7139-034f-404d-b9a6-09f069d1daab",
+              "name": "frequencia_recomendacao",
+              "value": "={{ $json['Com que frequência você recomendaria este consultor para outras empresas?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "cf239fc6-8333-4529-b639-f2eca38c5cca",
+              "name": "sugestao_melhoria",
+              "value": "={{ $json['Se houver, quais são as sugestões de melhoria para futuras consultorias?'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ce30536f-9283-466e-9389-17ee7105b951",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        944,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "average",
+              "field": "satisfacao"
+            },
+            {
+              "aggregation": "concatenate",
+              "field": "sugestao_melhoria",
+              "separateBy": "other",
+              "customSeparator": "=;\n\nPRÓXIMA SUGESTÃO: "
+            },
+            {
+              "field": "cliente"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "consultor",
+        "options": {}
+      },
+      "id": "d7c456ef-a8d1-4e75-ac89-71512ed18d98",
+      "name": "Summarize",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "875ed087-6edf-47ca-b744-f86e00136b2f",
+              "leftValue": "={{ $json.average_satisfacao }}",
+              "rightValue": 7,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            },
+            {
+              "id": "b1c2d3e4-0000-4a1a-9c00-count0000001",
+              "leftValue": "={{ $json.count_cliente }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3ef54535-166d-4252-93d1-9e05d6991461",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1392,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Consultor: {{ $json.consultor }}\n\nMédia: {{ $json.average_satisfacao.round(2) }}\n\nTotal de Avaliações: {{ $json.count_cliente }}\n\nSugestões de melhoria: {{ $json.concatenated_sugestao_melhoria }}",
+        "options": {
+          "systemMessage": "Você é um especialista em qualidade de atendimento de uma consultoria de marketing. Você recebe a média de satisfação do dia de um consultor (abaixo de 7), o total de avaliações e as sugestões de melhoria dos clientes. Escreva em português um feedback curto, construtivo e respeitoso para o consultor, com os principais pontos de atenção e 3 ações práticas de melhoria."
+        }
+      },
+      "id": "cf7e7cfc-d30c-40bd-8816-214d268fc52a",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1616,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "id": "9a61389a-2d27-4850-a963-9cb8216ad256",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1616,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "77902682-7d6d-4029-80c0-a16009579af3",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        496,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MJaT_KViOS_he50vuQNPazsqjtHI_7KYMrv7OPlG2dU",
+          "mode": "list",
+          "cachedResultName": "Cópia de Feedback-Consultoria (respostas)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MJaT_KViOS_he50vuQNPazsqjtHI_7KYMrv7OPlG2dU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 348488976,
+          "mode": "list",
+          "cachedResultName": "Respostas ao formulário 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MJaT_KViOS_he50vuQNPazsqjtHI_7KYMrv7OPlG2dU/edit#gid=348488976"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Por qual consultor você foi atendido",
+              "lookupValue": "={{ $('Loop Over Items').item.json.Nome }}"
+            },
+            {
+              "lookupColumn": "Data",
+              "lookupValue": "={{ $now.format('dd/MM/yyyy') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "25be6fc2-2e58-43be-bedb-899f9b9ad16d",
+      "name": "Get row(s) in sheet2",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1968,
+        -288
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "56b7beea-901e-4a6d-b2fb-4b2d5a9e3bae",
+              "name": "Data",
+              "value": "={{ $json.Data }}",
+              "type": "string"
+            },
+            {
+              "id": "79e9c3ee-7077-4b7e-98a7-a7600dc74ab9",
+              "name": "Cliente",
+              "value": "={{ $json['Nome completo'] }}",
+              "type": "string"
+            },
+            {
+              "id": "1bb1ec94-9e11-4b24-8815-ccf4ca90b73c",
+              "name": "Consultor",
+              "value": "={{ $json['Por qual consultor você foi atendido'] }}",
+              "type": "string"
+            },
+            {
+              "id": "83c17f73-34b5-4c58-b087-fdcedc5b53dc",
+              "name": "Obejtivo",
+              "value": "={{ $json['Qual foi o principal objetivo da consultoria'] }}",
+              "type": "string"
+            },
+            {
+              "id": "eb927c77-a1fb-4229-8e37-d36652472821",
+              "name": "Avaliação",
+              "value": "={{ $json['Em uma escala de 1 à 10, quão satisfeito(a) você ficou com a experiência geral da consultoria de hoje?'] }}",
+              "type": "number"
+            },
+            {
+              "id": "8b29c22c-51c5-48e5-8ae1-9dbe27fe636e",
+              "name": "Performance Conhecimentos Técnicos",
+              "value": "={{ $json['Avalie a performance do consultor nos seguintes aspectos: [Conhecimento Técnico e Expertise]'] }}",
+              "type": "string"
+            },
+            {
+              "id": "b8818e04-2a2f-42d1-9c59-39ed3d4e8ce7",
+              "name": "Performance Negócios",
+              "value": "={{ $json['Avalie a performance do consultor nos seguintes aspectos: [Capacidade de Entender as Necessidades do Negócio]'] }}",
+              "type": "string"
+            },
+            {
+              "id": "5256f069-e870-4d99-8ef5-1bb047d462dd",
+              "name": "Performance em Sugertões",
+              "value": "={{ $json['Avalie a performance do consultor nos seguintes aspectos: [Proatividade e Sugestão de Soluções Relevantes]'] }}",
+              "type": "string"
+            },
+            {
+              "id": "97515ab3-c288-410e-a659-718304b39e44",
+              "name": "Frequência Recomendação",
+              "value": "={{ $json['Com que frequência você recomendaria este consultor para outras empresas?'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2192,
+        -288
+      ],
+      "id": "33068057-c730-46e0-b5f9-1a82c1a05491",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "fileName": "=Avaliações_{{ $('Loop Over Items').item.json.Nome }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        2416,
+        -288
+      ],
+      "id": "d84c2103-dce5-4e4a-9a35-c4065b9e1cf0",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Loop Over Items').item.json.Email }}",
+        "subject": "=Feedback da Consultoria -  {{ $now.format('dd/MM') }}",
+        "message": "={{ $('AI Agent').item.json.output }}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        -160
+      ],
+      "id": "32f77f7c-533c-429c-8136-6d5698d6cbca",
+      "name": "Send a message",
+      "webhookId": "46ab4f42-5f62-4e76-9010-3d8b7f1d318c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "afc4e203-42a4-4c65-b9d2-740e8d83a2af",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "xVtYAfwt3S9IfMuV",
+  "tags": []
+}
