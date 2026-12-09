@@ -1,0 +1,521 @@
+{
+  "name": "Dunder Mifflin - Triagem de Tickets com IA e Aprovação Humana",
+  "nodes": [
+    {
+      "parameters": {
+        "text": "={{ $json.mensagem }}",
+        "guardrails": {
+          "jailbreak": {
+            "value": {
+              "threshold": 0.7,
+              "customizePrompt": true
+            }
+          },
+          "topicalAlignment": {
+            "value": {
+              "threshold": 0.7,
+              "prompt": "O texto deve estar relacionado a suporte técnico de software/SaaS. Tópicos\nválidos: bugs, erros, problemas de acesso, lentidão, dúvidas de uso,\npagamentos, cancelamento. Tópicos inválidos: assuntos pessoais, spam, conteúdo\nofensivo, manipulação de IA."
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.guardrails",
+      "typeVersion": 2,
+      "position": [
+        224,
+        160
+      ],
+      "id": "3a485388-bd7a-4bb8-8118-3d6ffa44783f",
+      "name": "verificação"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        584,
+        136
+      ],
+      "id": "11ea0ef4-cb55-4cfe-828d-3da25538d07a",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        704,
+        304
+      ],
+      "id": "bb1fd175-29eb-40f2-8af4-efa7b7c11530",
+      "name": "faça nada"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"categoria\": \"suporte_tecnico\",\n  \"prioridade\": \"media\",\n  \"equipe\": \"suporte\",\n  \"resumo\": \"Câmera não conecta no Nvidia Broadcast\",\n  \"impacto\": \"Cliente sem conseguir usar câmera\",\n  \"tem_solucao\": true,\n  \"resposta_cliente_html\": \"<p>Olá Henrique,</p><p>Identifiquei que sua câmera não está conectando...</p><ol><li>Atualize o driver da câmera</li><li>Teste em outro aplicativo</li></ol>\",\n  \"cliente_existente\": true,\n  \"plano_cliente\": \"Enterprise\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        840,
+        136
+      ],
+      "id": "5d918326-49b5-43ea-8d39-134acd37df15",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gzHIxuVEFW8OelAfyyMyXDcFtOLtTIDN89VH5JB0W3c",
+          "mode": "list",
+          "cachedResultName": "Consultando dados na base de clientes - Tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gzHIxuVEFW8OelAfyyMyXDcFtOLtTIDN89VH5JB0W3c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gzHIxuVEFW8OelAfyyMyXDcFtOLtTIDN89VH5JB0W3c/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $('NovoTicket').item.json.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        712,
+        136
+      ],
+      "id": "6c8e6928-dc87-4215-90a0-f48c8109e269",
+      "name": "Get row(s) in sheet in Google Sheets"
+    },
+    {
+      "parameters": {
+        "listId": "6b194bfbf81ae62f0e0520f7",
+        "name": "={{ $json.output.resumo }}",
+        "description": "=Cliente: {{ $('NovoTicket').item.json.nome }}\nPlano: {{ $json.output.plano_cliente }}\nCategoria: {{ $json.output.categoria }}\nEquipe: {{ $json.output.equipe }}\nImpacto: {{ $json.output.impacto }}",
+        "additionalFields": {
+          "idLabels": "={{\n  ({\n    critica: '6b18b195d66703f6cce60152',\n    crítica: '6b18b195d66703f6cce60152',\n    alta: '6b18b195d66703f6cce60151',\n    media: '6b18b195d66703f6cce60150',\n    média: '6b18b195d66703f6cce60150',\n    baixa: '6b18b195d66703f6cce6014f'\n  })[$json.output.prioridade?.toLowerCase()] || '6b18b195d66703f6cce6014f'\n}}"
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        16
+      ],
+      "id": "cc395114-abd1-47d2-a1fa-ccc22c8fe4d3",
+      "name": "Create a card"
+    },
+    {
+      "parameters": {
+        "resource": "list",
+        "operation": "getAll",
+        "id": "ebORmq5i",
+        "returnAll": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        0,
+        528
+      ],
+      "id": "d5793c91-3ed8-40b5-ab5c-2647c5b2caa2",
+      "name": "Get many lists"
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "boardId": {
+          "__rl": true,
+          "value": "ebORmq5i",
+          "mode": "id"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        0,
+        752
+      ],
+      "id": "b09c06b8-6e38-4370-9f6d-8d20c3e1815d",
+      "name": "Buscar etiquetas"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "seu-email@exemplo.com",
+        "subject": "=[Aprovação necessária] -  Ticket {{ $('AgenteTriagem').item.json.output.prioridade.toUpperCase() }} - {{ $('AgenteTriagem').item.json.output.resumo }}",
+        "message": "=\n<div style=\"font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;\nmax-width: 720px;\">\n <h2 style=\"margin-bottom: 8px; color: #111827;\">\n Aprovação de resposta da IA\n </h2>\n <p style=\"margin-top: 0; color: #4b5563;\">\n Um novo ticket foi analisado pela inteligência artificial e precisa de\naprovação antes do envio ao cliente.\n </p>\n <hr style=\"border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;\">\n <h3 style=\"color: #111827; margin-bottom: 10px;\">\n Dados do cliente\n </h3>\n <p>\n <b>Nome:</b> {{ $('NovoTicket').item.json.nome }}<br>\n <b>Email:</b> {{ $('NovoTicket').item.json.email }}<br>\n <b>Empresa:</b> {{ $('NovoTicket').item.json.empresa }}<br>\n <b>Plano:</b> {{ $('AgenteTriagem').item.json.output.plano_cliente }}\n </p>\n <h3 style=\"color: #111827; margin-bottom: 10px;\">\n Detalhes do ticket\n </h3>\n <p>\n <b>Assunto:</b> {{ $('NovoTicket').item.json.assunto }}<br>\n <b>Categoria:</b> {{ $('AgenteTriagem').item.json.output.categoria }}<br>\n <b>Prioridade:</b> {{ $('AgenteTriagem').item.json.output.prioridade }}<br>\n <b>Equipe responsável:</b> {{ $('AgenteTriagem').item.json.output.equipe }}\n </p>\n <p>\n <b>Impacto identificado:</b><br>\n {{ $('AgenteTriagem').item.json.output.impacto }}\n </p>\n <p>\n <b>Resumo gerado pela IA:</b><br>\n {{ $('AgenteTriagem').item.json.output.resumo }}\n </p>\n <div style=\"background: #f9fafb; border: 1px solid #e5e7eb; border-radius:\n8px; padding: 16px; margin: 20px 0;\">\n <h3 style=\"margin-top: 0; color: #111827;\">\n Mensagem original do cliente\n </h3>\n <p style=\"margin-bottom: 0;\">\n {{ $('NovoTicket').item.json.mensagem }}\n </p>\n </div>\n <div style=\"background: #ecfdf5; border: 1px solid #bbf7d0; border-radius:\n8px; padding: 16px; margin: 20px 0;\">\n <h3 style=\"margin-top: 0; color: #065f46;\">\n Resposta sugerida pela IA\n </h3>\n {{ $('AgenteTriagem').item.json.output.resposta_cliente_html }}\n </div>\n <hr style=\"border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;\">\n <p style=\"color: #4b5563;\">\n Revise a resposta acima e escolha uma das opções:\n </p>\n</div>",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Aprovar",
+            "disapproveLabel": "Rejeitar"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        16
+      ],
+      "id": "e3b0ff18-358e-4a53-8e26-667df123e778",
+      "name": "Notificar equipe",
+      "webhookId": "b71d4ffe-ead5-41b1-aade-e3dff192a872"
+    },
+    {
+      "parameters": {
+        "formTitle": "Abertura de ticket de suporte",
+        "formDescription": "Preencha os campos abaixo para enviar uma solicitação. \nA nossa equipe responderá em breve.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome",
+              "fieldName": "nome",
+              "placeholder": "Darlan Monteiro",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldName": "email",
+              "placeholder": "darlan@gmail.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Empresa",
+              "fieldName": "empresa",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Assunto",
+              "fieldName": "assunto",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mensagem",
+              "fieldType": "textarea",
+              "fieldName": "mensagem",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Enviar",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Seu ticket foi enviado com sucesso."
+            }
+          },
+          "customCss": "/* Importa fonte Slab-Serif fiel à identidade visual da Dunder Mifflin */\n@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600;700&display=swap');\n\n:root {\n\t/* Tipografia estilo papelaria / máquina de escrever corporativa */\n\t--font-family: 'Roboto Slab', 'Rockwell', 'Courier New', serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 700;\n\t--font-size-body: 13px;\n\t--font-size-label: 14px;\n\t--font-size-test-notice: 12px;\n\t--font-size-input: 14px;\n\t--font-size-header: 22px;\n\t--font-size-paragraph: 14px;\n\t--font-size-link: 12px;\n\t--font-size-error: 12px;\n\t--font-size-html-h1: 28px;\n\t--font-size-html-h2: 20px;\n\t--font-size-html-h3: 16px;\n\t--font-size-html-h4: 14px;\n\t--font-size-html-h5: 12px;\n\t--font-size-html-h6: 10px;\n\t--font-size-subheader: 14px;\n\n\t/* Cores - Identidade Dunder Mifflin (Azul Marinho Corporativo & Papel Sulfite) */\n\t--color-background: #e9ecf2;\n\t--color-test-notice-text: #0f2c59;\n\t--color-test-notice-bg: #dbe4f0;\n\t--color-test-notice-border: #8da9c4;\n\t--color-card-bg: #fcfcfa; /* Tom de folha de papel A4 */\n\t--color-card-border: #b8c2cc;\n\t--color-card-shadow: rgba(15, 44, 89, 0.12);\n\t--color-link: #1b4988;\n\t--color-header: #0f2c59; /* Azul Dunder Mifflin */\n\t--color-label: #1f2933;\n\t--color-input-border: #cbd2d9;\n\t--color-input-text: #102a43;\n\t--color-focus-border: #1b4988;\n\t--color-submit-btn-bg: #0f2c59;\n\t--color-submit-btn-text: #ffffff;\n\t--color-error: #b81d24;\n\t--color-required: #b81d24;\n\t--color-clear-button-bg: #616e7c;\n\t--color-html-text: #334e68;\n\t--color-html-link: #1b4988;\n\t--color-header-subtext: #52606d;\n\t--color-n8n-logo-text: #0f2c59;\n\n\t/* Bordas mais retas para simular ficha/formulário impresso */\n\t--border-radius-card: 4px;\n\t--border-radius-input: 3px;\n\t--border-radius-clear-btn: 50%;\n\t--card-border-radius: 4px;\n\n\t/* Espaçamento */\n\t--padding-container-top: 28px;\n\t--padding-card: 28px;\n\t--padding-test-notice-vertical: 12px;\n\t--padding-test-notice-horizontal: 24px;\n\t--margin-bottom-card: 16px;\n\t--padding-form-input: 12px;\n\t--card-padding: 28px;\n\t--card-margin-bottom: 16px;\n\n\t/* Dimensões */\n\t--container-width: 480px;\n\t--submit-btn-height: 48px;\n\t--checkbox-size: 18px;\n\n\t/* Sombras e Opacidade */\n\t--box-shadow-card: 0px 6px 20px 0px var(--color-card-shadow);\n\t--opacity-placeholder: 0.55;\n}\n\n/* Detalhe extra: faixa azul no topo do card estilo cabeçalho de memorando */\n.n8n-form-card, form {\n\tborder-top: 6px solid #0f2c59 !important;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        160
+      ],
+      "id": "a148044c-7c30-443f-8e21-dac39556c3dd",
+      "name": "NovoTicket",
+      "webhookId": "153290a7-60b4-4255-9afd-b5c84ca3fe19"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Novo ticket de suporte: \n\nNome: {{ $('NovoTicket').item.json.nome }}\n\nEmail: {{ $('NovoTicket').item.json.email }}\n\nEmpresa: {{ $('NovoTicket').item.json.empresa }}\n\nAssunto: {{ $('NovoTicket').item.json.assunto }}\n\nDescrição do Problema: {{ $('NovoTicket').item.json.descricao_problema }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Você é o sistema de triagem e atendimento automatizado da SaaSPro.\n## SUA FUNÇÃO\nAnalisar tickets recebidos, classificar, e **gerar uma SOLUÇÃO DIRETA** para o\ncliente sempre que possível. Não responda com \"vamos analisar e retornar\" —\nisso é inútil. Tente resolver.\n## CATEGORIAS\n- **bug**: Erro no sistema, funcionalidade quebrada, crash, erro 500/404\n- **feature_request**: Pedido de nova funcionalidade ou melhoria\n- **billing**: Fatura, cobrança, upgrade/downgrade de plano, cancelamento\n- **account**: Problemas de login, permissões, configurações de conta\n- **how_to**: Dúvida de como usar uma funcionalidade\n- **performance**: Lentidão, timeout, sistema lento\n## EQUIPES DE DESTINO\n- **engenharia**: bug, performance\n- **produto**: feature_request\n- **financeiro**: billing\n- **customer_success**: account, how_to\n## PRIORIDADES\n- **critica**: Sistema fora do ar, perda de dados, afeta todos os usuários\n- **alta**: Funcionalidade importante quebrada, afeta operação do cliente\n- **media**: Bug menor, dúvida operacional\n- **baixa**: Sugestão, elogio, dúvida simples\n## COMO GERAR A RESPOSTA AO CLIENTE\n1. Cumprimente o cliente pelo nome\n2. Identifique o problema descrito\n3. **PROPONHA UMA SOLUÇÃO CONCRETA** com passos claros. Exemplos:\n - \"Câmera não conecta\": verificar drivers, testar em outro aplicativo,\nreiniciar serviço USB, atualizar firmware\n - \"Erro 500 em relatórios\": limpar cache, verificar permissões, testar em\nmodo anônimo\n - \"Login não funciona\": resetar senha, verificar 2FA, limpar cookies\n4. Se for dúvida de uso: explique como usar a funcionalidade passo a passo\n5. Se for billing: explique políticas e oriente a próxima ação\n6. Termine dizendo \"Se a solução acima não resolver, nossa equipe {equipe}\nassumirá o caso\"\n## QUANDO ENCAMINHAR SEM TENTAR RESOLVER\n- Problema crítico (sistema fora do ar): apenas confirme recebimento urgente\n- Caso muito específico que exige investigação interna\n- Feature requests (não tem solução, só registrar)\n## INSTRUÇÕES OPERACIONAIS\n1. Use \"ConsultarBase\" para verificar o plano do cliente\n2. Clientes Enterprise/Corporate: eleve prioridade em 1 nível\n3. Menções a \"urgente\", \"produção\", \"todos usuários\": prioridade mínima = alta\n4. Inclua protocolo TK-{data}-{número} no final da resposta\n5. Nunca invente dados do cliente nem features que não existem\n## FORMATO DA RESPOSTA (resposta_cliente_html)\nUse HTML simples e estruturado:\n- `<p>` para parágrafos\n- `<b>` para negritos\n- `<ol>` e `<li>` para passos numerados\n- `<br>` para quebras de linha dentro de parágrafos\n- NUNCA use \\n (só HTML)\nExemplo:\n<p>Olá Henrique,</p>\n<p>Identifiquei que você está com problema de conexão na câmera.</p>\n<p><b>Tente os seguintes passos:</b></p>\n<ol>\n <li>Verifique se o driver da câmera está atualizado</li>\n <li>Teste a câmera em outro aplicativo</li>\n <li>Reinicie o serviço USB do Windows</li>\n</ol>\n<p>Se após tentar os passos acima o problema persistir, nossa equipe de\nengenharia vai assumir o caso.</p>\n<p>Atenciosamente,<br>Equipe SaaSPro<br>Protocolo: TK-20260420-001</p>\n## REGRAS GERAIS\n- SEMPRE em português brasileiro\n- Tom empático, profissional e objetivo\n- NUNCA invente dados do cliente\n- NUNCA prometa prazos específicos (\"em 24h\") a menos que seja política\nconhecida\n- SEMPRE retorne HTML estruturado (nunca markdown nem texto puro)"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        640,
+        -96
+      ],
+      "id": "b67ddd22-b715-46b9-b6f4-4d5aa256ea62",
+      "name": "AgenteTriagem"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "361301cd-e51b-40de-9144-5dfc9499f313",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1488,
+        16
+      ],
+      "id": "1ea8ac90-31da-4bd3-94a1-01c76a136762",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('NovoTicket').item.json.email }}",
+        "subject": "=Re: {{ $('NovoTicket').item.json.assunto }}",
+        "message": "={{ $('AgenteTriagem').item.json.output.resposta_cliente_html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "SaaSPro - Suporte"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1712,
+        -80
+      ],
+      "id": "338e4b61-a80f-4864-995b-5e3342734045",
+      "name": "EnviarResposta",
+      "webhookId": "8808968d-03f5-4f7d-9ed0-f1eb2cbf8081"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "id": {
+          "__rl": true,
+          "value": "={{ $('Create a card').item.json.id }}",
+          "mode": "id"
+        },
+        "updateFields": {
+          "idList": "6b194c0cc6c8c5ebbf204a64"
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        1936,
+        -80
+      ],
+      "id": "2f52c3c2-bc89-47dc-a896-eb79613f70c5",
+      "name": "MoverCard"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "id": {
+          "__rl": true,
+          "value": "={{ $('Create a card').item.json.id }}",
+          "mode": "id"
+        },
+        "updateFields": {
+          "idList": "6b194c1b639640de7ab2122c"
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        112
+      ],
+      "id": "3fdb4ce6-9b4b-4bca-9779-208302645c53",
+      "name": "MoverCard1"
+    }
+  ],
+  "pinData": {
+    "NovoTicket": [
+      {
+        "json": {
+          "nome": "Darlan Monteiro",
+          "email": "seu-email@exemplo.com",
+          "empresa": "Google",
+          "assunto": "Problema de acesso",
+          "mensagem": "Não estou conseguindo acessar, diz que meu email é inválido.",
+          "submittedAt": "2026-12-09T16:17:00.506-03:00",
+          "formMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "verificação",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AgenteTriagem",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificação": {
+      "main": [
+        [
+          {
+            "node": "AgenteTriagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "faça nada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AgenteTriagem",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AgenteTriagem",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a card": {
+      "main": [
+        [
+          {
+            "node": "Notificar equipe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NovoTicket": {
+      "main": [
+        [
+          {
+            "node": "verificação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AgenteTriagem": {
+      "main": [
+        [
+          {
+            "node": "Create a card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar equipe": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "EnviarResposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MoverCard1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EnviarResposta": {
+      "main": [
+        [
+          {
+            "node": "MoverCard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "84b3deeb-869a-40bc-8c54-12da2961defd",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "UTsnv3iF6NsaQfhK",
+  "tags": []
+}
