@@ -6,6 +6,7 @@ Coleção dos meus projetos de automação e agentes de IA construídos no [n8n]
 ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-IA-4285F4?logo=googlegemini&logoColor=white)
 ![Google Sheets](https://img.shields.io/badge/Google%20Sheets-dados-34A853?logo=googlesheets&logoColor=white)
 ![Gmail](https://img.shields.io/badge/Gmail-e--mail-EA4335?logo=gmail&logoColor=white)
+![Trello](https://img.shields.io/badge/Trello-gestão%20de%20tickets-0052CC?logo=trello&logoColor=white)
 
 ## Projetos
 
@@ -15,6 +16,7 @@ Coleção dos meus projetos de automação e agentes de IA construídos no [n8n]
 | 2 | [Agente de IA Comercial](#2-agente-de-ia-comercial) | Responde leads por e-mail com agente de IA e memória de conversa | Gmail, Gemini | [PDF](projetos/02-agente-ia-comercial/documentacao.pdf) · [JSON](projetos/02-agente-ia-comercial/workflow.json) |
 | 3 | [Agente Comercial Imobiliária](#3-agente-comercial-imobiliária) | Recomenda imóveis de uma planilha e registra leads em um CRM | Gmail, Gemini, Google Sheets | [PDF](projetos/03-agente-imobiliaria/documentacao.pdf) · [JSON](projetos/03-agente-imobiliaria/workflow.json) |
 | 4 | [Feedback para Consultoria de Marketing](#4-feedback-para-consultoria-de-marketing) | Analisa avaliações diárias e envia feedback gerado por IA aos consultores | Schedule, Sheets, Gemini, Gmail | [PDF](projetos/04-feedback-consultoria/documentacao.pdf) · [JSON](projetos/04-feedback-consultoria/workflow.json) |
+| 5 | [Triagem de Tickets com IA e Aprovação Humana](#5-triagem-de-tickets-com-ia-e-aprovação-humana) | Classifica tickets de suporte com IA, cria cartões no Trello e exige aprovação humana antes de responder | Form, Guardrails, Gemini, Sheets, Trello, Gmail | [PDF](projetos/05-triagem-tickets-ia/documentacao.pdf) · [JSON](projetos/05-triagem-tickets-ia/workflow.json) |
 
 ---
 
@@ -66,17 +68,35 @@ Todo dia às 21:00 o fluxo percorre cada consultor cadastrado, busca as avaliaç
 
 📄 [Documentação (PDF)](projetos/04-feedback-consultoria/documentacao.pdf) · 📦 [Workflow (JSON)](projetos/04-feedback-consultoria/workflow.json)
 
+## 5. Triagem de Tickets com IA e Aprovação Humana
+
+![Workflow de triagem de tickets](images/tickets.png)
+
+Sistema de triagem de suporte para uma SaaS fictícia (SaaSPro), criado a partir de um cenário em que os tickets chegam por formulário e são classificados manualmente, o que causa demora, erros de direcionamento, sobrecarga da equipe e prioridades invertidas.
+
+O cliente abre o ticket em um formulário. Guardrails de IA bloqueiam tentativas de manipulação e assuntos fora do suporte. Um agente com Google Gemini classifica categoria, prioridade e equipe, consulta o plano do cliente na base e escreve uma proposta de solução (clientes Enterprise e Corporate sobem um nível de prioridade). O ticket vira um cartão no Trello e um e-mail de aprovação (Aprovar/Rejeitar) é enviado ao revisor. Só depois da decisão humana a resposta é enviada ao cliente e o cartão é movido de lista.
+
+**Fluxo:** Form Trigger → Guardrails → AI Agent (Gemini + Google Sheets + Structured Output) → Trello (criar cartão) → Gmail (aprovação) → If → Gmail (resposta) → Trello (mover cartão)
+
+![Quadro no Trello](images/trello.png)
+
+**Entradas esperadas:**
+- Planilha de clientes com a coluna `email` e a informação do plano do cliente.
+- Quadro no Trello com as listas Novo, Resolvido pela IA, Em Análise Manual e Resolvido, e etiquetas de prioridade. Os IDs de listas e etiquetas do JSON são do meu quadro e precisam ser trocados pelos do seu.
+
+📄 [Documentação (PDF)](projetos/05-triagem-tickets-ia/documentacao.pdf) · 📦 [Workflow (JSON)](projetos/05-triagem-tickets-ia/workflow.json)
+
 ---
 
 ## Como importar um workflow
 
 1. No n8n, crie um novo workflow.
 2. Abra o menu `...` e escolha **Import from file**, selecionando o `workflow.json` do projeto.
-3. Reconecte as credenciais (Gmail, Google Sheets, Google Gemini). Elas foram removidas dos JSONs por segurança.
+3. Reconecte as credenciais (Gmail, Google Sheets, Google Gemini e Trello). Elas foram removidas dos JSONs por segurança.
 4. Aponte os nós do Google Sheets para as suas próprias planilhas e ajuste e-mails e modelos de IA, se necessário.
 5. Teste com **Execute workflow** antes de ativar.
 
-> Os JSONs foram publicados sem credenciais e sem o ID da instância. O e-mail de destino do projeto 1 foi trocado por um exemplo: edite antes de usar.
+> Os JSONs foram publicados sem credenciais e sem o ID da instância. Os e-mails de destino dos projetos 1 e 5 foram trocados por um exemplo: edite antes de usar.
 
 ## Estrutura do repositório
 
@@ -90,7 +110,8 @@ Todo dia às 21:00 o fluxo percorre cada consultor cadastrado, busca as avaliaç
     │   └── documentacao.pdf
     ├── 02-agente-ia-comercial/
     ├── 03-agente-imobiliaria/
-    └── 04-feedback-consultoria/
+    ├── 04-feedback-consultoria/
+    └── 05-triagem-tickets-ia/
 ```
 
 ## Adicionando um novo projeto
